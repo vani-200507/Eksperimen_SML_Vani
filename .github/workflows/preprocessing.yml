@@ -1,0 +1,37 @@
+name: Automated Preprocessing CI
+
+on:
+  push:
+    paths:
+      - 'Eksperimen_SML_Vanensia-Mbiliyora/namadataset_raw/**'
+  workflow_dispatch:
+
+jobs:
+  preprocess:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pandas numpy
+
+      - name: Run Preprocessing Script
+        run: |
+          python Eksperimen_SML_Vanensia-Mbiliyora/preprocessing/automate_Vanensia-Mbiliyora.py
+
+      - name: Commit and Push Preprocessed Data
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add Eksperimen_SML_Vanensia-Mbiliyora/preprocessing/namadataset_preprocessing/loan_preprocessing.csv
+          git commit -m "Automated Preprocessing: update clean dataset" || echo "No changes to commit"
+          git push
